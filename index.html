@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #020408;
+    color: #e0f7ff;
+    font-family: 'Share Tech Mono', monospace;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  #cursor {
+    width: 12px; height: 12px;
+    background: #00ffe7;
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    box-shadow: 0 0 10px #00ffe7, 0 0 30px #00ffe780;
+    transition: transform 0.1s;
+  }
+
+  #cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid #00ffe760;
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transition: left 0.12s ease, top 0.12s ease;
+  }
+
+  canvas#bg { position: fixed; inset: 0; z-index: 0; }
+
+  .page { position: relative; z-index: 2; }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 2rem;
+    position: relative;
+  }
+
+  .hero-grid {
+    display: flex;
+    align-items: center;
+    gap: 4rem;
+    max-width: 1100px;
+    width: 100%;
+  }
+
+  .hero-text { flex: 1; text-align: left; }
+
+  .tag {
+    font-size: 12px;
+    letter-spacing: 4px;
+    color: #00ffe7;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    font-weight: 900;
+    line-height: 1.1;
+    color: #fff;
+    text-shadow: 0 0 40px #00ffe750;
+  }
+
+  h1 span { color: #00ffe7; }
+
+  .subtitle {
+    margin: 1.5rem 0 2rem;
+    color: #7ecfdf;
+    line-height: 1.7;
+    max-width: 480px;
+    font-size: 0.95rem;
+  }
+
+  .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+  .btn {
+    padding: 0.75rem 2rem;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .btn-primary {
+    background: #00ffe7;
+    color: #020408;
+    font-weight: 700;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+  }
+
+  .btn-primary:hover { background: #fff; box-shadow: 0 0 30px #00ffe780; transform: translateY(-2px); }
+
+  .btn-outline {
+    background: transparent;
+    color: #00ffe7;
+    border: 1px solid #00ffe740;
+    clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+  }
+
+  .btn-outline:hover { border-color: #00ffe7; background: #00ffe710; transform: translateY(-2px); }
+
+  /* STICKMAN */
+  .stickman-wrap {
+    flex: 0 0 280px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #stickman-canvas {
+    width: 280px;
+    height: 360px;
+  }
+
+  /* SECTIONS */
+  section {
+    padding: 6rem 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 0.5rem;
+    position: relative;
+    display: inline-block;
+  }
+
+  .section-title::after {
+    content: '';
+    display: block;
+    height: 2px;
+    background: linear-gradient(90deg, #00ffe7, transparent);
+    margin-top: 0.5rem;
+    width: 100%;
+  }
+
+  .section-subtitle {
+    color: #7ecfdf;
+    font-size: 0.85rem;
+    margin-bottom: 3rem;
+    margin-top: 0.5rem;
+  }
+
+  /* ABOUT */
+  .about-box {
+    border: 1px solid #00ffe720;
+    background: #00ffe705;
+    padding: 2rem;
+    clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+    font-size: 0.95rem;
+    color: #b0dde8;
+    line-height: 1.8;
+    position: relative;
+  }
+
+  .about-box::before {
+    content: '> ABOUT.EXE';
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.7rem;
+    color: #00ffe7;
+    letter-spacing: 3px;
+    position: absolute;
+    top: -1px;
+    left: 2rem;
+    background: #020408;
+    padding: 0 0.5rem;
+  }
+
+  /* TECH STACK */
+  .tech-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 1rem;
+  }
+
+  .tech-card {
+    border: 1px solid #00ffe720;
+    background: #00ffe705;
+    padding: 1.5rem 1rem;
+    text-align: center;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+  }
+
+  .tech-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, #00ffe710, transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .tech-card:hover { border-color: #00ffe7; transform: translateY(-4px); box-shadow: 0 0 20px #00ffe720; }
+  .tech-card:hover::before { opacity: 1; }
+
+  .tech-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+  .tech-name { font-family: 'Orbitron', sans-serif; font-size: 0.75rem; color: #00ffe7; letter-spacing: 2px; }
+  .tech-level { font-size: 0.7rem; color: #7ecfdf; margin-top: 0.3rem; }
+
+  .bar-wrap { height: 2px; background: #00ffe720; margin-top: 0.8rem; border-radius: 2px; overflow: hidden; }
+  .bar { height: 100%; background: #00ffe7; width: 0; transition: width 1.5s ease; box-shadow: 0 0 8px #00ffe7; }
+
+  /* PROJECTS */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .project-card {
+    border: 1px solid #00ffe720;
+    background: #00ffe703;
+    padding: 1.8rem;
+    transition: all 0.3s;
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+    position: relative;
+  }
+
+  .project-card:hover { border-color: #00ffe760; box-shadow: 0 0 30px #00ffe720; transform: translateY(-4px); }
+
+  .proj-tag {
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+    color: #00ffe7;
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+  }
+
+  .proj-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.1rem;
+    color: #fff;
+    margin-bottom: 0.8rem;
+  }
+
+  .proj-desc { font-size: 0.85rem; color: #7ecfdf; line-height: 1.7; margin-bottom: 1.2rem; }
+
+  .proj-link {
+    font-size: 0.75rem;
+    color: #00ffe7;
+    text-decoration: none;
+    letter-spacing: 2px;
+    border-bottom: 1px solid #00ffe740;
+    padding-bottom: 2px;
+    transition: border-color 0.2s;
+  }
+
+  .proj-link:hover { border-color: #00ffe7; }
+
+  /* CONTACT */
+  .contact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+  }
+
+  .contact-item {
+    border: 1px solid #00ffe720;
+    padding: 1.2rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: all 0.3s;
+    text-decoration: none;
+    color: #e0f7ff;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+  }
+
+  .contact-item:hover { border-color: #00ffe7; background: #00ffe708; box-shadow: 0 0 20px #00ffe715; }
+
+  .contact-icon { font-size: 1.5rem; }
+  .contact-label { font-size: 0.7rem; color: #7ecfdf; letter-spacing: 2px; text-transform: uppercase; }
+  .contact-value { font-size: 0.85rem; color: #00ffe7; margin-top: 0.2rem; word-break: break-all; }
+
+  /* SCAN LINE */
+  .scanline {
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,255,231,0.015) 2px, rgba(0,255,231,0.015) 4px);
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 1rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(180deg, #02040890, transparent);
+    backdrop-filter: blur(4px);
+  }
+
+  .nav-logo {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #00ffe7;
+    letter-spacing: 3px;
+  }
+
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+
+  .nav-links a {
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #7ecfdf;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: #00ffe7; }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid #00ffe715;
+    text-align: center;
+    padding: 2rem;
+    font-size: 0.75rem;
+    color: #3a7080;
+    letter-spacing: 2px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .glitch {
+    position: relative;
+    display: inline-block;
+  }
+
+  .glitch::before, .glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+  }
+
+  .glitch::before {
+    color: #ff0070;
+    animation: glitch1 3s infinite;
+    clip-path: polygon(0 0, 100% 0, 100% 33%, 0 33%);
+  }
+
+  .glitch::after {
+    color: #00ffe7;
+    animation: glitch2 3s infinite;
+    clip-path: polygon(0 67%, 100% 67%, 100% 100%, 0 100%);
+  }
+
+  @keyframes glitch1 {
+    0%, 90%, 100% { transform: none; opacity: 0; }
+    92% { transform: translate(-3px, 1px); opacity: 1; }
+    94% { transform: translate(3px, -1px); opacity: 1; }
+    96% { transform: none; opacity: 0; }
+  }
+
+  @keyframes glitch2 {
+    0%, 88%, 100% { transform: none; opacity: 0; }
+    90% { transform: translate(3px, 2px); opacity: 1; }
+    93% { transform: translate(-3px, -1px); opacity: 1; }
+    95% { transform: none; opacity: 0; }
+  }
+
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+
+  .floating { animation: float 3s ease-in-out infinite; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-in { animation: fadeUp 0.8s ease forwards; opacity: 0; }
+  .delay-1 { animation-delay: 0.2s; }
+  .delay-2 { animation-delay: 0.4s; }
+  .delay-3 { animation-delay: 0.6s; }
+  .delay-4 { animation-delay: 0.8s; }
+</style>
+</head>
+<body>
+
+<div class="scanline"></div>
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<canvas id="bg"></canvas>
+
+<nav>
+  <div class="nav-logo">EV.DEV</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#tech">Stack</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<div class="page">
+  <section id="hero" style="max-width:100%;padding-top:6rem;">
+    <div class="hero-grid">
+      <div class="hero-text">
+        <div class="tag fade-in">// Fullstack Developer</div>
+        <h1 class="fade-in delay-1 glitch" data-text="Elson Victor">
+          Elson<br><span>Victor</span>
+        </h1>
+        <p class="subtitle fade-in delay-2">
+          Desenvolvedor Full Stack em formação. Construindo interfaces web modernas e integrações eficientes entre front-end e back-end.
+        </p>
+        <div class="hero-btns fade-in delay-3">
+          <a href="#projects" class="btn btn-primary">Ver Projetos</a>
+          <a href="#contact" class="btn btn-outline">Contato</a>
+        </div>
+      </div>
+      <div class="stickman-wrap floating fade-in delay-4">
+        <canvas id="stickman-canvas" width="280" height="360"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" style="max-width:900px;">
+    <div class="section-title">About</div>
+    <p class="section-subtitle">// quem sou eu</p>
+    <div class="about-box fade-in">
+      Sou desenvolvedor Full Stack em formação, com foco em <span style="color:#00ffe7">HTML, CSS, JavaScript e Node.js</span>. Tenho conhecimento na criação de interfaces web, lógica de programação e integração entre front-end e back-end. Sou dedicado, aprendo rápido e estou sempre buscando evoluir para desenvolver soluções eficientes e modernas.
+    </div>
+  </section>
+
+  <section id="tech" style="max-width:900px;">
+    <div class="section-title">Tech Stack</div>
+    <p class="section-subtitle">// tecnologias que uso</p>
+    <div class="tech-grid">
+      <div class="tech-card">
+        <div class="tech-icon">🌐</div>
+        <div class="tech-name">HTML & CSS</div>
+        <div class="tech-level">Interface</div>
+        <div class="bar-wrap"><div class="bar" data-width="88"></div></div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-icon">⚡</div>
+        <div class="tech-name">JavaScript</div>
+        <div class="tech-level">Core Language</div>
+        <div class="bar-wrap"><div class="bar" data-width="80"></div></div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-icon">🔷</div>
+        <div class="tech-name">TypeScript</div>
+        <div class="tech-level">Tipagem</div>
+        <div class="bar-wrap"><div class="bar" data-width="60"></div></div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-icon">⚛️</div>
+        <div class="tech-name">React</div>
+        <div class="tech-level">Frontend</div>
+        <div class="bar-wrap"><div class="bar" data-width="70"></div></div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-icon">▲</div>
+        <div class="tech-name">Next.js</div>
+        <div class="tech-level">Fullstack</div>
+        <div class="bar-wrap"><div class="bar" data-width="60"></div></div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-icon">🟢</div>
+        <div class="tech-name">Node.js</div>
+        <div class="tech-level">Backend</div>
+        <div class="bar-wrap"><div class="bar" data-width="75"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects" style="max-width:900px;">
+    <div class="section-title">Projects</div>
+    <p class="section-subtitle">// o que construí</p>
+    <div class="projects-grid">
+      <div class="project-card">
+        <div class="proj-tag">// Projeto 01</div>
+        <div class="proj-title">Conversor de Moedas</div>
+        <p class="proj-desc">Aplicação web para conversão de moedas em tempo real. Interface limpa com integração de API de câmbio.</p>
+        <a href="https://elsonvictor.github.io/conversor-moedas/" target="_blank" class="proj-link">ACESSAR PROJETO →</a>
+      </div>
+      <div class="project-card">
+        <div class="proj-tag">// Projeto 02</div>
+        <div class="proj-title">DevSorteio</div>
+        <p class="proj-desc">Sorteador de números desenvolvido com JavaScript puro. Lógica de programação aplicada em uma interface interativa.</p>
+        <a href="https://elsonvictor.github.io/DevSorteio/" target="_blank" class="proj-link">ACESSAR PROJETO →</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" style="max-width:900px;">
+    <div class="section-title">Contact</div>
+    <p class="section-subtitle">// vamos conversar</p>
+    <div class="contact-grid">
+      <a href="mailto:elsonvictordossantossoares@gmail.com" class="contact-item">
+        <span class="contact-icon">✉️</span>
+        <div>
+          <div class="contact-label">Email</div>
+          <div class="contact-value">elsonvictordossantossoares@gmail.com</div>
+        </div>
+      </a>
+      <a href="https://github.com/ElsonVictor" target="_blank" class="contact-item">
+        <span class="contact-icon">🐙</span>
+        <div>
+          <div class="contact-label">GitHub</div>
+          <div class="contact-value">github.com/ElsonVictor</div>
+        </div>
+      </a>
+      <a href="https://www.linkedin.com/in/elsonvictor/" target="_blank" class="contact-item">
+        <span class="contact-icon">💼</span>
+        <div>
+          <div class="contact-label">LinkedIn</div>
+          <div class="contact-value">linkedin.com/in/elsonvictor</div>
+        </div>
+      </a>
+    </div>
+  </section>
+</div>
+
+<footer>
+  © 2025 ELSON VICTOR · FULLSTACK DEVELOPER · ALL RIGHTS RESERVED
+</footer>
+
+<script>
+// CURSOR
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = (mx - 6) + 'px';
+  cursor.style.top = (my - 6) + 'px';
+  ring.style.left = (mx - 18) + 'px';
+  ring.style.top = (my - 18) + 'px';
+});
+
+document.querySelectorAll('a,button').forEach(el => {
+  el.addEventListener('mouseenter', () => cursor.style.transform = 'scale(2)');
+  el.addEventListener('mouseleave', () => cursor.style.transform = 'scale(1)');
+});
+
+// BG PARTICLES
+const bgCanvas = document.getElementById('bg');
+const bgCtx = bgCanvas.getContext('2d');
+let W, H, particles = [];
+
+function resize() {
+  W = bgCanvas.width = window.innerWidth;
+  H = bgCanvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+for (let i = 0; i < 80; i++) {
+  particles.push({
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight,
+    r: Math.random() * 1.5 + 0.5,
+    dx: (Math.random() - 0.5) * 0.4,
+    dy: (Math.random() - 0.5) * 0.4,
+    a: Math.random()
+  });
+}
+
+function drawBg() {
+  bgCtx.fillStyle = '#020408';
+  bgCtx.fillRect(0, 0, W, H);
+
+  // Grid
+  bgCtx.strokeStyle = '#00ffe708';
+  bgCtx.lineWidth = 0.5;
+  const gs = 60;
+  for (let x = 0; x < W; x += gs) { bgCtx.beginPath(); bgCtx.moveTo(x,0); bgCtx.lineTo(x,H); bgCtx.stroke(); }
+  for (let y = 0; y < H; y += gs) { bgCtx.beginPath(); bgCtx.moveTo(0,y); bgCtx.lineTo(W,y); bgCtx.stroke(); }
+
+  // Particles
+  particles.forEach(p => {
+    p.x += p.dx; p.y += p.dy;
+    if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+    if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+    bgCtx.beginPath();
+    bgCtx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+    bgCtx.fillStyle = `rgba(0,255,231,${p.a * 0.6})`;
+    bgCtx.fill();
+  });
+
+  requestAnimationFrame(drawBg);
+}
+drawBg();
+
+// STICKMAN
+const sc = document.getElementById('stickman-canvas');
+const sctx = sc.getContext('2d');
+let smx = sc.width/2, smy = sc.height/3;
+let targetX = smx, targetY = smy;
+let currentX = smx, currentY = smy;
+
+document.addEventListener('mousemove', e => {
+  const rect = sc.getBoundingClientRect();
+  targetX = ((e.clientX - rect.left) / rect.width) * sc.width;
+  targetY = ((e.clientY - rect.top) / rect.height) * sc.height;
+});
+
+function lerp(a, b, t) { return a + (b - a) * t; }
+
+let blinkTimer = 0;
+let blinking = false;
+let walkT = 0;
+
+function drawStickman(t) {
+  sctx.clearRect(0, 0, sc.width, sc.height);
+
+  currentX = lerp(currentX, targetX, 0.06);
+  currentY = lerp(currentY, targetY, 0.06);
+
+  const cx = sc.width / 2;
+  const bodyY = sc.height * 0.55;
+  const headR = 30;
+  const headX = cx;
+  const headY = bodyY - 90;
+
+  // Direction to cursor
+  const dx = currentX - headX;
+  const dy = currentY - headY;
+  const dist = Math.sqrt(dx*dx + dy*dy);
+  const nx = dist > 0 ? dx/dist : 0;
+  const ny = dist > 0 ? dy/dist : 0;
+
+  const eyeRange = 7;
+  const eyeX = nx * eyeRange;
+  const eyeY = ny * eyeRange;
+
+  // Walking
+  walkT += 0.07;
+  const legSwing = Math.sin(walkT) * 22;
+  const armSwing = Math.cos(walkT) * 18;
+
+  sctx.shadowBlur = 0;
+  const neon = '#00ffe7';
+
+  function line(x1,y1,x2,y2,w=2.5) {
+    sctx.beginPath();
+    sctx.moveTo(x1,y1); sctx.lineTo(x2,y2);
+    sctx.strokeStyle = neon;
+    sctx.lineWidth = w;
+    sctx.lineCap = 'round';
+    sctx.stroke();
+  }
+
+  function circle(x,y,r,fill=false) {
+    sctx.beginPath();
+    sctx.arc(x,y,r,0,Math.PI*2);
+    if (fill) { sctx.fillStyle = fill; sctx.fill(); }
+    else { sctx.strokeStyle = neon; sctx.lineWidth = 2.5; sctx.stroke(); }
+  }
+
+  // Glow
+  sctx.shadowColor = '#00ffe7';
+  sctx.shadowBlur = 12;
+
+  // Head
+  circle(headX, headY, headR);
+
+  // Eyes
+  blinkTimer++;
+  if (blinkTimer > 120) { blinking = true; }
+  if (blinkTimer > 125) { blinking = false; blinkTimer = 0; }
+
+  if (!blinking) {
+    circle(headX - 10 + eyeX, headY - 5 + eyeY, 4, neon);
+    circle(headX + 10 + eyeX, headY - 5 + eyeY, 4, neon);
+    circle(headX - 10 + eyeX, headY - 5 + eyeY, 1.5, '#020408');
+    circle(headX + 10 + eyeX, headY - 5 + eyeY, 1.5, '#020408');
+  } else {
+    line(headX-14+eyeX, headY-5+eyeY, headX-6+eyeX, headY-5+eyeY, 2);
+    line(headX+6+eyeX, headY-5+eyeY, headX+14+eyeX, headY-5+eyeY, 2);
+  }
+
+  // Smile (tracks cursor)
+  const smileDir = nx;
+  sctx.beginPath();
+  sctx.arc(headX, headY + 8, 10, 0.2 + smileDir * 0.3, Math.PI - 0.2 + smileDir * 0.3);
+  sctx.strokeStyle = neon;
+  sctx.lineWidth = 2;
+  sctx.stroke();
+
+  // Neck
+  line(headX, headY+headR, headX, headY+headR+10);
+
+  // Body
+  line(headX, headY+headR+10, cx, bodyY);
+
+  // Arms
+  line(cx, headY+headR+20, cx-45+armSwing, headY+headR+55+armSwing*0.4);
+  line(cx, headY+headR+20, cx+45-armSwing, headY+headR+55-armSwing*0.4);
+
+  // Legs
+  line(cx, bodyY, cx-legSwing*0.7, bodyY+55);
+  line(cx-legSwing*0.7, bodyY+55, cx-legSwing-8, bodyY+95);
+  line(cx, bodyY, cx+legSwing*0.7, bodyY+55);
+  line(cx+legSwing*0.7, bodyY+55, cx+legSwing+8, bodyY+95);
+
+  // Feet
+  line(cx-legSwing-8, bodyY+95, cx-legSwing-22, bodyY+95, 2);
+  line(cx+legSwing+8, bodyY+95, cx+legSwing+22, bodyY+95, 2);
+
+  // Shadow on floor
+  sctx.shadowBlur = 0;
+  sctx.beginPath();
+  sctx.ellipse(cx, bodyY+100, 28, 5, 0, 0, Math.PI*2);
+  sctx.fillStyle = '#00ffe720';
+  sctx.fill();
+
+  sctx.shadowBlur = 0;
+  requestAnimationFrame(() => drawStickman(t+1));
+}
+drawStickman(0);
+
+// BARS ANIMATION
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.querySelectorAll('.bar').forEach(b => {
+        b.style.width = b.dataset.width + '%';
+      });
+    }
+  });
+}, { threshold: 0.3 });
+
+document.querySelector('#tech') && observer.observe(document.querySelector('#tech'));
+</script>
+</body>
+</html>
